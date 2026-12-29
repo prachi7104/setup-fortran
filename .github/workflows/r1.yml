@@ -1,0 +1,88 @@
+name: Restricted project checks
+on:
+  push:
+    branches: [exp-fortran-outputs]
+permissions:
+  contents: read
+concurrency:
+  group: r1-fortran-outputs
+  cancel-in-progress: true
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      FC: unchanged
+      FPM_FC: unchanged
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: e2c1d80981157ca3d9a96590fa2123010cf31aa6
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "e2c1d80981157ca3d9a96590fa2123010cf31aa6"
+      - uses: ./
+        id: setup
+        with:
+          compiler: gcc
+          update-environment: false
+      - shell: bash
+        run: |
+          "${{ steps.setup.outputs.fc }}" --version
+          "${{ steps.setup.outputs.cc }}" --version
+          "${{ steps.setup.outputs.cxx }}" --version
+          test "$FC" = unchanged && test "$FPM_FC" = unchanged
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      FC: unchanged
+      FPM_FC: unchanged
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: e2c1d80981157ca3d9a96590fa2123010cf31aa6
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "e2c1d80981157ca3d9a96590fa2123010cf31aa6"
+      - uses: ./
+        id: setup
+        with:
+          compiler: gcc
+          update-environment: false
+      - shell: bash
+        run: |
+          "${{ steps.setup.outputs.fc }}" --version
+          "${{ steps.setup.outputs.cc }}" --version
+          "${{ steps.setup.outputs.cxx }}" --version
+          test "$FC" = unchanged && test "$FPM_FC" = unchanged
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      FC: unchanged
+      FPM_FC: unchanged
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: e2c1d80981157ca3d9a96590fa2123010cf31aa6
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "e2c1d80981157ca3d9a96590fa2123010cf31aa6"
+      - uses: ./
+        id: setup
+        with:
+          compiler: gcc
+          update-environment: false
+      - shell: bash
+        run: |
+          "${{ steps.setup.outputs.fc }}" --version
+          "${{ steps.setup.outputs.cc }}" --version
+          "${{ steps.setup.outputs.cxx }}" --version
+          test "$FC" = unchanged && test "$FPM_FC" = unchanged
